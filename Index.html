@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خطة تسويق الحجامة للرجال - نظام 3 شهور</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@100..900&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Warm Slate & Sand -->
+    <!-- Application Structure Plan: 
+         The app is designed as a "Marketing Command Center" for the clinic owner. 
+         1. Dashboard Overview: Visualizes the audience and the "No Spam" strategy ratio using Chart.js to ground the user in the core philosophy.
+         2. The 3-Month Roadmap: The core interactive engine. Users tab through Month 1, 2, and 3. Inside, they can filter by content type (Post, Reel, Offer) to focus on specific production tasks.
+         3. Content Bank: A separate section for the "Manly" and "Psychological" angles, using accordions to keep the interface clean while holding dense information.
+         4. Offers Module: Distinct cards for the monthly offers to separate "Selling" from "Content".
+         This structure was chosen to transform a linear text plan into a functional daily tool.
+    -->
+
+    <!-- Visualization & Content Choices:
+         1. Audience Segmentation (Doughnut Chart): Goal -> Inform. Shows who we are talking to. Library -> Chart.js.
+         2. Content Mix Strategy (Bar Chart): Goal -> Compare. Visualizes the "Value vs. Offer" balance to reinforce the non-spam approach. Library -> Chart.js.
+         3. Interactive Content Feed: Goal -> Organize. A dynamic list that renders based on the selected month. Uses JS filters to sort by type. No SVG used, using CSS styling and Unicode.
+         4. Script/Prompt Modals: Goal -> Inform/Action. Clicking a content card expands details (Script, Caption, Image Prompt) to keep the main view uncluttered.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Noto Kufi Arabic', sans-serif;
+            background-color: #F9F7F2; /* Warm Neutral Background */
+            color: #1F2937; /* Dark Slate */
+        }
+        
+        /* Chart Container Styling - Mandatory per instructions */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .tab-active {
+            border-bottom: 3px solid #C2410C; /* Earthy Orange */
+            color: #C2410C;
+            font-weight: bold;
+        }
+
+        .tab-inactive {
+            color: #6B7280;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tag-reel { background-color: #FEF3C7; color: #92400E; }
+        .tag-post { background-color: #E0F2FE; color: #075985; }
+        .tag-offer { background-color: #FEE2E2; color: #991B1B; }
+    </style>
+</head>
+<body class="bg-[#F9F7F2]">
+
+    <!-- Main Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <h1 class="text-3xl md:text-5xl font-bold text-slate-800 mb-4">خطة المحتوى: استراتيجية الرجل القوي</h1>
+            <p class="text-lg text-slate-600 max-w-3xl mx-auto">
+                نظام محتوى محسوب لمدة 90 يوماً. 5 ريلز، 5 عروض، ولا مساحة للعشوائية.
+                <br>
+                <span class="font-bold text-[#C2410C]">الهدف: بناء سلطة (Authority) وليس مجرد بيع.</span>
+            </p>
+        </header>
+
+        <!-- Section 1: Strategic Overview (Charts) -->
+        <section class="mb-16">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800 border-r-4 border-[#C2410C] pr-4">رؤية الاستراتيجية</h2>
+                    <p class="text-gray-500 mt-2">تحليل الجمهور المستهدف وتوزيع المحتوى لضمان عدم إزعاج المتابع.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Chart 1: Audience -->
+                    <div class="flex flex-col items-center">
+                        <h3 class="text-lg font-semibold mb-4 text-center">الجمهور المستهدف (22-55 سنة)</h3>
+                        <div class="chart-container">
+                            <canvas id="audienceChart"></canvas>
+                        </div>
+                        <p class="text-sm text-center text-gray-500 mt-2">التركيز على ذوي الأحمال الذهنية والبدنية العالية</p>
+                    </div>
+
+                    <!-- Chart 2: Content Mix -->
+                    <div class="flex flex-col items-center">
+                        <h3 class="text-lg font-semibold mb-4 text-center">معادلة المحتوى (القيمة مقابل البيع)</h3>
+                        <div class="chart-container">
+                            <canvas id="mixChart"></canvas>
+                        </div>
+                        <p class="text-sm text-center text-gray-500 mt-2">80% قيمة وبناء ثقة - 20% عروض مباشرة</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: The 3-Month Roadmap -->
+        <section id="roadmap" class="mb-16">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 border-r-4 border-[#1E3A8A] pr-4">جدول التنفيذ (90 يوم)</h2>
+                    <p class="text-gray-500 mt-2">اختر الشهر للتفاصيل. اضغط على أي بطاقة لعرض السكريبت والبرومبت.</p>
+                </div>
+                
+                <!-- Filters -->
+                <div class="mt-4 md:mt-0 flex gap-2">
+                    <button onclick="filterContent('all')" class="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm hover:bg-gray-50 transition">الكل</button>
+                    <button onclick="filterContent('reel')" class="px-4 py-2 bg-yellow-50 border border-yellow-200 text-yellow-800 rounded-lg text-sm hover:bg-yellow-100 transition">ريلز (فيديو)</button>
+                    <button onclick="filterContent('offer')" class="px-4 py-2 bg-red-50 border border-red-200 text-red-800 rounded-lg text-sm hover:bg-red-100 transition">عروض</button>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex border-b border-gray-200 mb-8 overflow-x-auto">
+                <button onclick="switchMonth(1)" id="tab-1" class="tab-active py-4 px-8 text-lg focus:outline-none transition-colors whitespace-nowrap">الشهر الأول: التأسيس والوعي</button>
+                <button onclick="switchMonth(2)" id="tab-2" class="tab-inactive py-4 px-8 text-lg focus:outline-none transition-colors whitespace-nowrap">الشهر الثاني: نمط الحياة والالتزام</button>
+                <button onclick="switchMonth(3)" id="tab-3" class="tab-inactive py-4 px-8 text-lg focus:outline-none transition-colors whitespace-nowrap">الشهر الثالث: السلطة والولاء</button>
+            </div>
+
+            <!-- Dynamic Content Grid -->
+            <div id="content-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Javascript will populate this -->
+            </div>
+        </section>
+
+        <!-- Section 3: Idea Banks (Mental & Physical) -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
+            
+            <!-- Manly Content Bank -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center">
+                    <span class="text-2xl ml-2">💪</span> بنك أفكار "الأداء والرجولة"
+                </h3>
+                <p class="text-sm text-gray-500 mb-6">محتوى يربط الحجامة بالأداء العالي، القوة، والتركيز. (اضغط للتفاصيل)</p>
+                <div id="physical-bank" class="space-y-3">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Psychological Content Bank -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center">
+                    <span class="text-2xl ml-2">🧠</span> بنك أفكار "الضغط الصامت"
+                </h3>
+                <p class="text-sm text-gray-500 mb-6">محتوى نفسي يخاطب الرجل الذي يتحمل المسؤولية بصمت.</p>
+                <div id="mental-bank" class="space-y-3">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Conversion Optimization -->
+        <section class="bg-[#1E3A8A] text-white rounded-3xl p-8 mb-12">
+            <div class="md:flex justify-between items-center">
+                <div class="md:w-2/3">
+                    <h2 class="text-2xl font-bold mb-4">💎 تحسين التحويل (Conversion Optimization)</h2>
+                    <p class="mb-6 opacity-90">كيف نحول المتابع إلى عميل دائم؟ خلاصة الـ 90 يوم.</p>
+                    <ul class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <li class="flex items-start"><span class="ml-2 text-yellow-400">✓</span> استخدم زر "حجز الآن" مباشرة في البيو.</li>
+                        <li class="flex items-start"><span class="ml-2 text-yellow-400">✓</span> الرد على الرسائل بصوت "كابتن" محترف وليس بوت.</li>
+                        <li class="flex items-start"><span class="ml-2 text-yellow-400">✓</span> عرض "بكج الأصدقاء" دائماً متاح (تعال أنت وصاحبك).</li>
+                        <li class="flex items-start"><span class="ml-2 text-yellow-400">✓</span> إعادة استهداف من شاهد 50% من الريلز بعرض خاص.</li>
+                    </ul>
+                </div>
+                <div class="mt-6 md:mt-0 md:w-1/3 flex justify-center">
+                    <div class="bg-white/10 p-6 rounded-xl backdrop-blur-sm border border-white/20 text-center">
+                        <p class="text-3xl font-bold text-yellow-400 mb-1">ROI</p>
+                        <p class="text-sm">التركيز على العميل العائد<br>وليس زيارة المرة الواحدة</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Modal for Details -->
+    <div id="detail-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 id="modal-title" class="text-xl font-bold text-slate-900">عنوان البوست</h3>
+                    <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+                </div>
+                
+                <div class="space-y-6">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wide text-gray-500">الفكرة</span>
+                        <p id="modal-idea" class="text-gray-800 mt-1">...</p>
+                    </div>
+                    
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                        <span class="text-xs font-bold uppercase tracking-wide text-gray-500">الكابشن المقترح</span>
+                        <p id="modal-caption" class="text-gray-700 mt-2 text-sm leading-relaxed whitespace-pre-line">...</p>
+                        <div class="mt-3 pt-3 border-t border-gray-200">
+                            <span class="text-xs font-bold text-[#C2410C]">CTA: </span>
+                            <span id="modal-cta" class="text-sm font-medium">...</span>
+                        </div>
+                    </div>
+
+                    <div id="modal-visual-section">
+                        <span class="text-xs font-bold uppercase tracking-wide text-gray-500">التصميم / السكريبت</span>
+                        <div class="mt-2 bg-slate-800 text-slate-100 p-4 rounded-lg text-sm font-mono relative group">
+                            <p id="modal-prompt" class="whitespace-pre-wrap">...</p>
+                            <button onclick="copyToClipboard('modal-prompt')" class="absolute top-2 left-2 bg-white/20 hover:bg-white/30 text-xs px-2 py-1 rounded transition">نسخ</button>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wide text-gray-500">الهاشتاجات</span>
+                        <p id="modal-tags" class="text-blue-600 text-sm mt-1">...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-6 py-4 rounded-b-2xl flex justify-end">
+                <button onclick="closeModal()" class="px-5 py-2 bg-slate-800 text-white rounded-lg hover:bg-slate-700">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Data Storage ---
+        
+        const strategyData = {
+            physical: [
+                "الحجامة والاستشفاء العضلي بعد الجيم: تسريع التخلص من حمض اللاكتيك.",
+                "الصداع النصفي وتأثيره على إنتاجيتك في العمل.",
+                "آلام أسفل الظهر للموظفين (متلازمة المكتب) وحلها بالحجامة.",
+                "تحسين الدورة الدموية وتأثيرها على النشاط الجنسي والبدني (بشكل علمي محترم).",
+                "الحجامة الوقائية: لماذا يفعلها الرياضيون العالميون؟",
+                "الفرق بين الإرهاق العادي والإرهاق المزمن.",
+                "تنظيف الجسم من السموم: حقيقة أم خرافة؟ (رأي العلم).",
+                "تجهيز الجسم قبل البطولات الرياضية.",
+                "تخفيف الشد العضلي المزمن في الرقبة والأكتاف.",
+                "رفع كفاءة التنفس والنشاط العام."
+            ],
+            mental: [
+                "أنت مش ماكينة: لماذا يحتاج الرجل القوي إلى فترة توقف؟",
+                "الضغط الصامت: كيف يؤثر كتمان التوتر على عضلاتك.",
+                "جلسة الحجامة = 45 دقيقة من الصمت الإجباري (Digital Detox).",
+                "الاستثمار في جسدك هو أعلى أنواع الاستثمار.",
+                "الراحة ليست ضعفاً: مفهوم الاستشفاء للرجال.",
+                "التوتر العصبي وعلاقته بآلام المعدة والقولون.",
+                "لماذا تشعر دائماً أنك 'مشدود'؟",
+                "نومك مضطرب؟ علاقة الحجامة بجودة النوم العميق.",
+                "كسر روتين العمل الممل بشيء يجدد طاقتك.",
+                "هدية لنفسك: لأنك تستحق الرعاية وسط كل هذه المسؤوليات."
+            ]
+        };
+
+        const contentPlan = {
+            1: [ // Month 1: Awareness & Trust
+                {
+                    type: "post",
+                    category: "Authority",
+                    title: "لماذا الحجامة للرجال؟",
+                    idea: "بوست تعريفي يربط الحجامة بأسلوب حياة الرجل العصري.",
+                    caption: "بتشيل مسؤوليات كتير؟ جسمك ليه حق عليك.\nالحجامة مش بس سنة، دي وسيلة استشفاء بيعتمد عليها أبطال العالم عشان يكملوا المشوار.\nرجع توازن جسمك وذهنك في جلسة واحدة.",
+                    cta: "احجز جلستك الأولى واكتشف الفرق.",
+                    tags: "#حجامة_مصر #استشفاء #صحة_الرجل #جيم #تركيز",
+                    prompt: "Close up portrait of a fit Egyptian man, 35 years old, looking confident and relaxed, natural lighting, professional medical clinic background slightly blurred, cinematic tone. No text."
+                },
+                {
+                    type: "reel",
+                    category: "Problem/Solution",
+                    title: "وجع الرقبة والكمبيوتر",
+                    idea: "مشكلة موظفين المكاتب الشائعة.",
+                    caption: "قاعد طول اليوم قدام اللابتوب؟ رقبتك بتصرخ؟ الحل مش مسكنات.",
+                    cta: "ابعتلنا 'مكتب' عشان تفاصيل جلسة الظهر والرقبة.",
+                    tags: "#اعراض_مكتب #الم_الرقبة #موظفين #حجامة #علاج_طبيعي",
+                    prompt: "SCRIPT:\n0-3s: (Hook) لقطة سريعة لشخص بيمسك رقبته بألم وهو شغال ع اللابتوب. تكست: 'شغلك بيكسر رقبتك؟'\n3-15s: لقطة للكاسات وهي بتتحط على عضلات الترابيس (Trapezius) بلقطة سينمائية بطيئة.\n15-25s: الشخص نفسه بيتحرك بمرونة وراحة. Voiceover: 'الحجامة بتفك العقد العضلية اللي عملها القعاد الغلط.'\n25-30s: الكابتن بيشاور للكاميرا. CTA: احجز جلستك."
+                },
+                {
+                    type: "post",
+                    category: "Educational",
+                    title: "الخريطة العلاجية للظهر",
+                    idea: "صورة توضيحية لأماكن الكاسات وتأثير كل مكان.",
+                    caption: "كل نقطة في ضهرك ليها وظيفة.\nكاسات الفقرات العنقية = للصداع.\nكاسات بين اللوحين = للقلب والرئة.\nكاسات القطنية = لآلام القعاد الطويل.\nإحنا فاهمين تشريح جسمك كويس.",
+                    cta: "اسألنا عن مشكلتك في الكومنتات.",
+                    tags: "#تشريح #علم_الحجامة #علاج_طبيعي #كايرو #صحة",
+                    prompt: "Anatomical illustration style, human back showing muscle groups with glowing circles indicating cupping points, overlay text in Arabic pointing to 'Headache', 'Back Pain', 'Stress', dark blue background with gold lines."
+                },
+                {
+                    type: "offer",
+                    category: "Offer",
+                    title: "عرض البداية القوية",
+                    idea: "خصم 20% لأول جلسة لتشجيع التجربة.",
+                    caption: "لسه مجربتش؟ دي فرصتك.\nجلسة حجامة كاملة (تشخيص + مساج تمهيدي + كاسات) بخصم خاص لأول زيارة.\nابدأ شهرك صح.",
+                    cta: "الحق العرض، الرابط في البايو.",
+                    tags: "#عروض_مصر #خصومات #حجامة #تجربة_اولى",
+                    prompt: "Text-heavy image: Bold Arabic typography 'خصم أول جلسة' on a textured paper background, masculine earthy colors, minimalist design."
+                },
+                {
+                    type: "reel",
+                    category: "Authority",
+                    title: "التعقيم في المركز",
+                    idea: "فيديو سريع يظهر خطوات التعقيم.",
+                    caption: "صحتك أمانة. شوف بنعقم ازاي.",
+                    cta: "اطمن، كل حاجة بتفتح قدامك.",
+                    tags: "#تعقيم #نظافة #امان_صحي #حجامة_مصر",
+                    prompt: "SCRIPT:\n0-3s: (Hook) صوت فتح كيس معقم بسرعة ووضوح (ASMR).\n3-15s: لقطات سريعة لقفازات، كحول، أدوات جديدة.\n15-25s: الكابتن بيرمي الأدوات المستخدمة في صندوق مخلفات طبية أحمر.\n25-30s: تكست: 'بنعاملك كإنك أخونا'."
+                },
+                {
+                    type: "post",
+                    category: "Motivation",
+                    title: "استثمر في طاقتك",
+                    idea: "صورة لشخص نشيط يمارس الرياضة.",
+                    caption: "جسمك هو رأس مالك الحقيقي.\nلما تحافظ عليه، شغلك وحياتك هينتظموا.\nالحجامة صيانة دورية لجهازك العصبي.",
+                    cta: "احجز صيانة جسمك النهاردة.",
+                    tags: "#طاقة_ايجابية #تحفيز #رجال_اعمال #بيزنس",
+                    prompt: "Man walking confidently in a suit, blurred dynamic city background, morning sun hitting his face, strong posture, overlay subtle energy lines."
+                }
+            ],
+            2: [ // Month 2: Engagement & Routine
+                {
+                    type: "post",
+                    category: "Problem/Solution",
+                    title: "الأرق وعدم النوم",
+                    idea: "كيف تساعد الحجامة في النوم العميق.",
+                    caption: "بتصحى تعبان؟\nالحجامة بتنظم هرمونات التوتر (الكورتيزول) فبتحفز الميلاتونين للنوم.\nجرب تنام زي الطفل بعد الجلسة.",
+                    cta: "مين فينا بينام كويس؟",
+                    tags: "#نوم_عميق #ارق #توتر #راحة_نفسية",
+                    prompt: "Close up of a man sleeping peacefully, blue filtered light representing night, calm expression, minimal design."
+                },
+                {
+                    type: "reel",
+                    category: "Interactive",
+                    title: "تحدي المرونة",
+                    idea: "قبل وبعد حركة معينة للرقبة.",
+                    caption: "جرب تعمل الحركة دي. مش قادر؟ محتاج تفك عضلاتك.",
+                    cta: "شاركنا في الستوري.",
+                    tags: "#تحدي #مرونة #رقبة #عضلات",
+                    prompt: "SCRIPT:\n0-3s: (Hook) الكابتن بيحرك رقبته يمين وشمال بسلاسة.\n3-15s: بيطلب من المشاهد يعمل زيه. تكست: 'لو حسيت بقرصة هنا (بيشاور) يبقى عندك عقدة عضلية'.\n15-30s: بيوريك تمرين استطالة سريع ويقولك الحجامة هتجيب من الآخر."
+                },
+                {
+                    type: "offer",
+                    category: "Offer",
+                    title: "عرض الصحاب (2x1)",
+                    idea: "شجعهم يجوا سوا.",
+                    caption: "الشلة اللي بتشجع بعض في الجيم، تشجع بعض في الاستشفاء.\nاحجز جلستين ليك ولصاحبك وخدوا خصم 30% على الإجمالي.",
+                    cta: "منشن صاحبك قوله يلا بينا.",
+                    tags: "#اصحاب #جيم_بادي #عرض_خاص #توفير",
+                    prompt: "Two muscular arms doing a handshake/arm wrestle style, overlay text 'عرض الصحاب', gritty texture, high contrast."
+                }
+            ],
+            3: [ // Month 3: Authority & Lifestyle
+                {
+                    type: "post",
+                    category: "Authority",
+                    title: "حالة شفاء (بدون أسماء)",
+                    idea: "سرد قصة نجاح لمريض كان يعاني من صداع نصفي.",
+                    caption: "كان بياخد 3 مسكنات يومياً.\nبعد جلستين حجامة على الرأس (المغيثة)، الصداع قل بنسبة 80%.\nالطب النبوي والعلم الحديث لما يجتمعوا.",
+                    cta: "بتعاني من صداع مزمن؟",
+                    tags: "#صداع_نصفي #قصة_نجاح #شفاء #بدون_الام",
+                    prompt: "Abstract representation of headache relief: shattering glass effect around a calm head silhouette, transitioning from red (pain) to blue (relief)."
+                },
+                {
+                    type: "reel",
+                    category: "Lifestyle",
+                    title: "روتين يوم الجلسة",
+                    idea: "ماذا تفعل قبل وبعد الحجامة.",
+                    caption: "عشان تستفيد صح، لازم تشرب مية وتاكل خفيف.",
+                    cta: "احفظ الفيديو عشان متنساش.",
+                    tags: "#نصائح_صحية #تغذية #ماقبل_الحجامة",
+                    prompt: "SCRIPT:\n0-3s: (Hook) تكست: 'اوعى تاكل تقيل قبل الجلسة!'.\n3-15s: لقطات سريعة لشرب مية، أكل موزة، لبس مريح.\n15-30s: الكابتن بيشرح لية الدم بيحتاج سيولة وحركة، وبينصح بالراحة بعدها."
+                },
+                {
+                    type: "offer",
+                    category: "Offer",
+                    title: "عرض باقة الاستشفاء الكاملة",
+                    idea: "3 جلسات بسعر مخفض للاستمرار.",
+                    caption: "الاستمرارية سر النتيجة.\nباقة 3 جلسات (واحدة كل شهر) بسعر الجلستين.\nالتزامك معانا = توفير وصحة.",
+                    cta: "اشترك في الباقة الشهرية.",
+                    tags: "#باقات #اشتراك #صيانة_دورية #توفير",
+                    prompt: "Gold Membership Card style graphic, elegant fonts, 'VIP Recovery Package', dark navy and gold."
+                }
+            ]
+        };
+
+        // --- Core Functions ---
+
+        // Render Idea Banks
+        function renderIdeaBanks() {
+            const physicalContainer = document.getElementById('physical-bank');
+            const mentalContainer = document.getElementById('mental-bank');
+
+            strategyData.physical.forEach((idea, index) => {
+                const el = document.createElement('div');
+                el.className = 'p-3 bg-gray-50 hover:bg-orange-50 rounded-lg cursor-pointer transition border-r-4 border-transparent hover:border-[#C2410C] text-sm';
+                el.innerHTML = `<strong>${index + 1}.</strong> ${idea}`;
+                physicalContainer.appendChild(el);
+            });
+
+            strategyData.mental.forEach((idea, index) => {
+                const el = document.createElement('div');
+                el.className = 'p-3 bg-gray-50 hover:bg-blue-50 rounded-lg cursor-pointer transition border-r-4 border-transparent hover:border-[#1E3A8A] text-sm';
+                el.innerHTML = `<strong>${index + 1}.</strong> ${idea}`;
+                mentalContainer.appendChild(el);
+            });
+        }
+
+        // Render Content Grid
+        let currentMonth = 1;
+        
+        function renderMonth(month) {
+            const grid = document.getElementById('content-grid');
+            grid.innerHTML = '';
+            currentMonth = month;
+            
+            const monthData = contentPlan[month] || [];
+            
+            monthData.forEach((item, index) => {
+                const card = document.createElement('div');
+                let tagClass = '';
+                if(item.type === 'reel') tagClass = 'tag-reel';
+                if(item.type === 'post') tagClass = 'tag-post';
+                if(item.type === 'offer') tagClass = 'tag-offer';
+
+                let typeLabel = item.type === 'reel' ? 'ريلز 🎥' : (item.type === 'offer' ? 'عرض 🔥' : 'بوست 📝');
+
+                card.className = `content-card bg-white rounded-xl shadow-sm border border-slate-100 p-5 card-hover relative group filter-${item.type}`;
+                card.onclick = () => openModal(item);
+                
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-xs font-bold px-2 py-1 rounded ${tagClass}">${typeLabel}</span>
+                        <span class="text-xs text-gray-400 font-mono">#${index+1}</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2 leading-tight">${item.title}</h3>
+                    <p class="text-sm text-gray-500 mb-4 line-clamp-2">${item.idea}</p>
+                    <div class="mt-auto pt-3 border-t border-gray-100 flex justify-between items-center text-xs">
+                        <span class="text-slate-600 font-semibold">${item.category}</span>
+                        <span class="text-blue-600 group-hover:underline">عرض التفاصيل &larr;</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Update Tabs UI
+            document.querySelectorAll('[id^="tab-"]').forEach(btn => {
+                btn.className = 'tab-inactive py-4 px-8 text-lg focus:outline-none transition-colors whitespace-nowrap';
+            });
+            document.getElementById(`tab-${month}`).className = 'tab-active py-4 px-8 text-lg focus:outline-none transition-colors whitespace-nowrap';
+        }
+
+        function switchMonth(month) {
+            renderMonth(month);
+            // Reset filters on month switch
+            filterContent('all');
+        }
+
+        function filterContent(type) {
+            const cards = document.querySelectorAll('.content-card');
+            cards.forEach(card => {
+                if (type === 'all') {
+                    card.style.display = 'block';
+                } else {
+                    if (card.classList.contains(`filter-${type}`)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                }
+            });
+        }
+
+        // Modal Logic
+        const modal = document.getElementById('detail-modal');
+        
+        function openModal(item) {
+            document.getElementById('modal-title').innerText = item.title;
+            document.getElementById('modal-idea').innerText = item.idea;
+            document.getElementById('modal-caption').innerText = item.caption;
+            document.getElementById('modal-cta').innerText = item.cta;
+            document.getElementById('modal-tags').innerText = item.tags;
+            
+            // Handle Reel Script vs Image Prompt
+            const promptEl = document.getElementById('modal-prompt');
+            promptEl.innerText = item.prompt;
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+        }
+
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('تم النسخ للحافظة');
+            });
+        }
+
+        // --- Initialization ---
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderIdeaBanks();
+            renderMonth(1);
+
+            // Chart 1: Audience
+            const audienceCtx = document.getElementById('audienceChart').getContext('2d');
+            new Chart(audienceCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['موظفين (مكتب)', 'رياضيين', 'رجال أعمال', 'صداع/توتر'],
+                    datasets: [{
+                        data: [40, 25, 15, 20],
+                        backgroundColor: ['#1E3A8A', '#C2410C', '#4B5563', '#9CA3AF'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: 'Noto Kufi Arabic' } } }
+                    }
+                }
+            });
+
+            // Chart 2: Content Mix
+            const mixCtx = document.getElementById('mixChart').getContext('2d');
+            new Chart(mixCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['قيمة ومعلومات', 'تفاعل وتحفيز', 'سلطة (Authority)', 'عروض بيع'],
+                    datasets: [{
+                        label: 'نسبة المحتوى',
+                        data: [40, 30, 15, 15], // Only 15-20% sales as per "No Spam" rule
+                        backgroundColor: ['#10B981', '#F59E0B', '#3B82F6', '#EF4444'],
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true } },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: (ctx) => `${ctx.raw}%` } }
+                    }
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
